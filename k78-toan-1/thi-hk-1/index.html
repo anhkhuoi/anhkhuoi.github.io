@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tra cứu phòng thi</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #172033; background: #f4f6fa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 28px 16px; }
+    main { max-width: 620px; margin: 0 auto; }
+    .panel { background: white; border: 1px solid #e2e7f0; border-radius: 16px; padding: 22px; box-shadow: 0 8px 28px #1720330a; }
+    h1 { margin: 0 0 8px; font-size: 25px; }
+    .muted { color: #65718a; font-size: 14px; line-height: 1.55; }
+    label { display: block; margin: 18px 0 7px; font-weight: 650; }
+    input, select { width: 100%; padding: 12px 13px; border: 1px solid #cbd3e1; border-radius: 9px; font: inherit; background: white; }
+    button { margin-top: 14px; padding: 12px 18px; border: 0; border-radius: 9px; background: #2457c5; color: white; font: inherit; font-weight: 650; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .result { margin-top: 18px; padding: 16px; border-radius: 10px; background: #f3f6fc; line-height: 1.7; }
+    .error { color: #a32323; }
+    .success { color: #17633a; }
+    .status { margin-top: 14px; font-size: 13px; color: #65718a; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<main>
+  <section class="panel">
+    <h1>Tra cứu phòng thi ~~</h1>
+    <p class="muted">C-Chủ nhân hãy nhập tên của mình ạ...</p>
+    <!-- <div id="dataStatus" class="status">Đang tải dữ liệu phòng thi...</div> -->
+
+    <form id="lookupForm">
+      <label for="studentName">Họ tên</label>
+      <select id="studentName" required>
+        <option value="">-- Chọn học sinh --</option>
+      </select>
+      <button id="lookupButton" type="submit" disabled>Tra cứu</button>
+    </form>
+
+    <div id="result" class="result hidden" aria-live="polite"></div>
+    <div id="logStatus" class="status">Nhật ký tra cứu: chưa có lượt tra cứu.</div>
+    <p class="muted">Hệ thống ghi nhận họ tên, thời điểm, trạng thái tra cứu và thông tin kỹ thuật cơ bản của trình duyệt để phục vụ thống kê.</p>
+  </section>
+</main>
+
+<script type="module">
+  // THAY các giá trị mẫu bằng firebaseConfig trong Firebase Console.
+const firebaseConfig = {
+  apiKey: "AIzaSyD-uRLgGwAQOuD-k0LPsAhecGlxHDDCqXE",
+  authDomain: "t1-cnh-thi.firebaseapp.com",
+  projectId: "t1-cnh-thi",
+  storageBucket: "t1-cnh-thi.firebasestorage.app",
+  messagingSenderId: "615088104512",
+  appId: "1:615088104512:web:b633b75f3361ba4bb36ba5",
+  measurementId: "G-KBXZFNSBRK"
+};
+
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+  import {
+    getFirestore, collection, addDoc, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const form = document.getElementById("lookupForm");
+  const nameSelect = document.getElementById("studentName");
+  const result = document.getElementById("result");
+  const lookupButton = document.getElementById("lookupButton");
+  const dataStatus = document.getElementById("dataStatus");
+  const logStatus = document.getElementById("logStatus");
+
+  let students = null;
+  let lastSubmitAt = 0;
+
+  async function loadStudentData() {
+    try {
+      const response = await fetch("./11_toan_1_phong_thi.json", { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const parsed = await response.json();
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("Cấu trúc JSON không đúng.");
+      }
+      students = parsed;
+      const studentOptions = Object.entries(students)
+        .map(([sbd, student]) => ({
+          sbd,
+          hoTen: student && typeof student.hoTen === "string" ? student.hoTen.trim() : ""
+        }))
+        .filter(student => student.hoTen)
+        .sort((a, b) => a.hoTen.localeCompare(b.hoTen, "vi"));
+
+      for (const student of studentOptions) {
+        const option = document.createElement("option");
+        option.value = student.sbd;
+        option.textContent = student.hoTen;
+        nameSelect.appendChild(option);
+      }
+
+      dataStatus.textContent = `Đã tải dữ liệu phòng thi (${Object.keys(students).length} học sinh).`;
+      dataStatus.className = "status success";
+      lookupButton.disabled = !nameSelect.value;
+    } catch (error) {
+      console.error("Không tải được dữ liệu phòng thi:", error);
+      dataStatus.textContent = "Không tải được dữ liệu. Hãy kiểm tra file JSON và đường dẫn hosting.";
+      dataStatus.className = "status error";
+    }
+  }
+
+  function getBrowserInfo() {
+    const ua = navigator.userAgent || "";
+    let trinhDuyet = "Khác";
+    if (/Edg\//.test(ua)) trinhDuyet = "Edge";
+    else if (/Chrome\//.test(ua)) trinhDuyet = "Chrome";
+    else if (/Firefox\//.test(ua)) trinhDuyet = "Firefox";
+    else if (/Safari\//.test(ua) && !/Chrome\//.test(ua)) trinhDuyet = "Safari";
+
+    let heDieuHanh = "Khác";
+    if (/Windows/.test(ua)) heDieuHanh = "Windows";
+    else if (/Android/.test(ua)) heDieuHanh = "Android";
+    else if (/iPhone|iPad|iPod/.test(ua)) heDieuHanh = "iOS";
+    else if (/Mac OS/.test(ua)) heDieuHanh = "macOS";
+    else if (/Linux/.test(ua)) heDieuHanh = "Linux";
+
+    const thietBi = /iPad|Tablet/.test(ua) ? "Tablet"
+      : /Mobi|Android|iPhone|iPod/.test(ua) ? "Mobile" : "Desktop";
+
+    return { trinhDuyet, heDieuHanh, thietBi, userAgent: ua.slice(0, 500) };
+  }
+
+  async function writeLookupLog(thanhCong, hoTen, soBaoDanh) {
+    try {
+      await addDoc(collection(db, "lichSuTraCuu"), {
+        hoTen,
+        soBaoDanh,
+        thanhCong,
+        thoiGian: serverTimestamp(),
+        ...getBrowserInfo()
+      });
+      logStatus.textContent = "Nhật ký tra cứu: đã ghi nhận.";
+      logStatus.className = "status success";
+    } catch (error) {
+      console.error("Không thể ghi nhật ký Firebase:", error);
+      logStatus.textContent = "Không ghi được nhật ký (chức năng tra cứu vẫn hoạt động).";
+      logStatus.className = "status error";
+    }
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+  }
+
+  nameSelect.addEventListener("change", () => {
+    lookupButton.disabled = !nameSelect.value || !students;
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!students) return;
+
+    // Ngăn nhấn liên tục trong khoảng ngắn để hạn chế log trùng do thao tác vô ý.
+    const now = Date.now();
+    if (now - lastSubmitAt < 1200) return;
+    lastSubmitAt = now;
+
+    const sbd = nameSelect.value;
+    if (!sbd) return;
+
+    lookupButton.disabled = true;
+    const student = students[sbd];
+
+    if (student) {
+      const room28 = Array.isArray(student.phongThiSang28) ? student.phongThiSang28 : [];
+      const room29 = Array.isArray(student.phongThiSang29) ? student.phongThiSang29 : [];
+      result.className = "result";
+      result.innerHTML = `
+        <strong class="success">Đã tìm thấy thông tin</strong><br>
+        <strong>Họ tên:</strong> ${escapeHtml(student.hoTen ?? "—")}<br>
+        <strong>Ngày sinh:</strong> ${escapeHtml(student.ngaySinh ?? "—")}<br>
+        <strong>Phòng thi sáng 28/12:</strong> ${escapeHtml(room28.join(" – ") || "—")}<br>
+        <strong>Phòng thi sáng 29/12:</strong> ${escapeHtml(room29.join(" – ") || "—")}
+      `;
+      await writeLookupLog(true, student.hoTen ?? "", sbd);
+    } else {
+      result.className = "result error";
+      result.textContent = "Không tìm thấy học sinh này. Vui lòng chọn lại.";
+      await writeLookupLog(false, "", sbd);
+    }
+    lookupButton.disabled = false;
+  });
+
+  loadStudentData();
+</script>
+</body>
+</html>

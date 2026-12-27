@@ -1,0 +1,422 @@
+{
+  "00011001": {
+    "hoTen": "Lê Thái An",
+    "ngaySinh": "21/01/2010",
+    "phongThiSang28": [
+      26,
+      "A2.103"
+    ],
+    "phongThiSang29": [
+      29,
+      "A2.201"
+    ]
+  },
+  "00011002": {
+    "hoTen": "Hoàng Quỳnh Anh",
+    "ngaySinh": "08/04/2010",
+    "phongThiSang28": [
+      28,
+      "A2.105"
+    ],
+    "phongThiSang29": [
+      29,
+      "A2.201"
+    ]
+  },
+  "00011003": {
+    "hoTen": "Nguyễn Đức Bách",
+    "ngaySinh": "07/10/2010",
+    "phongThiSang28": [
+      28,
+      "A2.105"
+    ],
+    "phongThiSang29": [
+      29,
+      "A2.201"
+    ]
+  },
+  "00011004": {
+    "hoTen": "Phạm Gia Bảo",
+    "ngaySinh": "21/01/2011",
+    "phongThiSang28": [
+      29,
+      "A2.201"
+    ],
+    "phongThiSang29": [
+      29,
+      "A2.201"
+    ]
+  },
+  "00011005": {
+    "hoTen": "Hoàng Trung Duẩn",
+    "ngaySinh": "16/07/2010",
+    "phongThiSang28": [
+      30,
+      "A2.202"
+    ],
+    "phongThiSang29": [
+      29,
+      "A2.201"
+    ]
+  },
+  "00011006": {
+    "hoTen": "Nguyễn Trí Dũng",
+    "ngaySinh": "15/07/2010",
+    "phongThiSang28": [
+      31,
+      "A2.203"
+    ],
+    "phongThiSang29": [
+      29,
+      "A2.201"
+    ]
+  },
+  "00011007": {
+    "hoTen": "Trần Trọng Đại",
+    "ngaySinh": "12/01/2010",
+    "phongThiSang28": [
+      31,
+      "A2.203"
+    ],
+    "phongThiSang29": [
+      29,
+      "A2.201"
+    ]
+  },
+  "00011008": {
+    "hoTen": "Quách Minh Đạt",
+    "ngaySinh": "22/01/2010",
+    "phongThiSang28": [
+      31,
+      "A2.203"
+    ],
+    "phongThiSang29": [
+      29,
+      "A2.201"
+    ]
+  },
+  "00011009": {
+    "hoTen": "Phạm Thanh Giang",
+    "ngaySinh": "27/03/2010",
+    "phongThiSang28": [
+      32,
+      "A2.204"
+    ],
+    "phongThiSang29": [
+      29,
+      "A2.201"
+    ]
+  },
+  "00011010": {
+    "hoTen": "Nguyễn Khánh Huy",
+    "ngaySinh": "13/11/2010",
+    "phongThiSang28": [
+      35,
+      "A2.302"
+    ],
+    "phongThiSang29": [
+      29,
+      "A2.201"
+    ]
+  },
+  "00011011": {
+    "hoTen": "Hoàng Minh Huyền",
+    "ngaySinh": "04/11/2010",
+    "phongThiSang28": [
+      35,
+      "A2.302"
+    ],
+    "phongThiSang29": [
+      29,
+      "A2.201"
+    ]
+  },
+  "00011012": {
+    "hoTen": "Phan Hữu Duy Hưng",
+    "ngaySinh": "05/03/2010",
+    "phongThiSang28": [
+      35,
+      "A2.302"
+    ],
+    "phongThiSang29": [
+      29,
+      "A2.201"
+    ]
+  },
+  "00011013": {
+    "hoTen": "Phí Duy Khánh",
+    "ngaySinh": "19/07/2010",
+    "phongThiSang28": [
+      36,
+      "A2.303"
+    ],
+    "phongThiSang29": [
+      29,
+      "A2.201"
+    ]
+  },
+  "00011014": {
+    "hoTen": "Nguyễn Anh Khôi",
+    "ngaySinh": "23/05/2010",
+    "phongThiSang28": [
+      36,
+      "A2.303"
+    ],
+    "phongThiSang29": [
+      29,
+      "A2.201"
+    ]
+  },
+  "00011015": {
+    "hoTen": "Dương Minh Khôi",
+    "ngaySinh": "11/10/2010",
+    "phongThiSang28": [
+      36,
+      "A2.303"
+    ],
+    "phongThiSang29": [
+      29,
+      "A2.201"
+    ]
+  },
+  "00011016": {
+    "hoTen": "Nguyễn Phúc Lâm",
+    "ngaySinh": "30/11/2010",
+    "phongThiSang28": [
+      37,
+      "A2.304"
+    ],
+    "phongThiSang29": [
+      29,
+      "A2.201"
+    ]
+  },
+  "00011017": {
+    "hoTen": "Chu Tùng Lâm",
+    "ngaySinh": "14/10/2010",
+    "phongThiSang28": [
+      37,
+      "A2.304"
+    ],
+    "phongThiSang29": [
+      29,
+      "A2.201"
+    ]
+  },
+  "00011018": {
+    "hoTen": "Nguyễn Thư Lê",
+    "ngaySinh": "19/01/2010",
+    "phongThiSang28": [
+      38,
+      "A2.305"
+    ],
+    "phongThiSang29": [
+      29,
+      "A2.201"
+    ]
+  },
+  "00011019": {
+    "hoTen": "Hoàng Hà Linh",
+    "ngaySinh": "13/08/2010",
+    "phongThiSang28": [
+      38,
+      "A2.305"
+    ],
+    "phongThiSang29": [
+      29,
+      "A2.201"
+    ]
+  },
+  "00011020": {
+    "hoTen": "Ngô Hải Long",
+    "ngaySinh": "31/08/2010",
+    "phongThiSang28": [
+      39,
+      "A2.402"
+    ],
+    "phongThiSang29": [
+      30,
+      "A2.202"
+    ]
+  },
+  "00011021": {
+    "hoTen": "Bùi Quý Lộc",
+    "ngaySinh": "08/09/2010",
+    "phongThiSang28": [
+      39,
+      "A2.402"
+    ],
+    "phongThiSang29": [
+      30,
+      "A2.202"
+    ]
+  },
+  "00011022": {
+    "hoTen": "Tạ Quang Mạnh",
+    "ngaySinh": "10/06/2010",
+    "phongThiSang28": [
+      40,
+      "A2.403"
+    ],
+    "phongThiSang29": [
+      30,
+      "A2.202"
+    ]
+  },
+  "00011023": {
+    "hoTen": "Phạm Đức Minh",
+    "ngaySinh": "06/05/2010",
+    "phongThiSang28": [
+      40,
+      "A2.403"
+    ],
+    "phongThiSang29": [
+      30,
+      "A2.202"
+    ]
+  },
+  "00011024": {
+    "hoTen": "Nguyễn Hải Minh",
+    "ngaySinh": "22/12/2010",
+    "phongThiSang28": [
+      40,
+      "A2.403"
+    ],
+    "phongThiSang29": [
+      30,
+      "A2.202"
+    ]
+  },
+  "00011025": {
+    "hoTen": "Nguyễn Trà My",
+    "ngaySinh": "11/10/2010",
+    "phongThiSang28": [
+      42,
+      "A2.405"
+    ],
+    "phongThiSang29": [
+      30,
+      "A2.202"
+    ]
+  },
+  "00011026": {
+    "hoTen": "Nguyễn Minh Ngọc",
+    "ngaySinh": "18/05/2010",
+    "phongThiSang28": [
+      42,
+      "A2.405"
+    ],
+    "phongThiSang29": [
+      30,
+      "A2.202"
+    ]
+  },
+  "00011027": {
+    "hoTen": "Lê Thị Bảo Ngọc",
+    "ngaySinh": "27/07/2010",
+    "phongThiSang28": [
+      43,
+      "B102"
+    ],
+    "phongThiSang29": [
+      30,
+      "A2.202"
+    ]
+  },
+  "00011028": {
+    "hoTen": "Hoàng Anh Tùng Quân",
+    "ngaySinh": "20/08/2010",
+    "phongThiSang28": [
+      44,
+      "B103"
+    ],
+    "phongThiSang29": [
+      30,
+      "A2.202"
+    ]
+  },
+  "00011029": {
+    "hoTen": "Đỗ Minh Quân",
+    "ngaySinh": "10/07/2010",
+    "phongThiSang28": [
+      44,
+      "B103"
+    ],
+    "phongThiSang29": [
+      30,
+      "A2.202"
+    ]
+  },
+  "00011030": {
+    "hoTen": "Đào Duy Thành",
+    "ngaySinh": "10/12/2010",
+    "phongThiSang28": [
+      45,
+      "B104"
+    ],
+    "phongThiSang29": [
+      30,
+      "A2.202"
+    ]
+  },
+  "00011031": {
+    "hoTen": "Phạm Hà Trang",
+    "ngaySinh": "25/08/2010",
+    "phongThiSang28": [
+      46,
+      "B301"
+    ],
+    "phongThiSang29": [
+      30,
+      "A2.202"
+    ]
+  },
+  "00011032": {
+    "hoTen": "Nguyễn Sơn Tùng",
+    "ngaySinh": "10/09/2010",
+    "phongThiSang28": [
+      47,
+      "B302"
+    ],
+    "phongThiSang29": [
+      30,
+      "A2.202"
+    ]
+  },
+  "00011033": {
+    "hoTen": "Trần Ngọc Phương Uyên",
+    "ngaySinh": "03/09/2010",
+    "phongThiSang28": [
+      47,
+      "B302"
+    ],
+    "phongThiSang29": [
+      30,
+      "A2.202"
+    ]
+  },
+  "00011034": {
+    "hoTen": "Vũ Thanh Vân",
+    "ngaySinh": "09/10/2010",
+    "phongThiSang28": [
+      47,
+      "B302"
+    ],
+    "phongThiSang29": [
+      30,
+      "A2.202"
+    ]
+  },
+  "00011035": {
+    "hoTen": "Đặng Vũ Tiến Vinh",
+    "ngaySinh": "31/05/2010",
+    "phongThiSang28": [
+      47,
+      "B302"
+    ],
+    "phongThiSang29": [
+      30,
+      "A2.202"
+    ]
+  }
+}

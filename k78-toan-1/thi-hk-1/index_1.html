@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tra cứu phòng thi</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #172033; background: #f4f6fa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 28px 16px; }
+    main { max-width: 620px; margin: 0 auto; }
+    .panel { background: white; border: 1px solid #e2e7f0; border-radius: 16px; padding: 22px; box-shadow: 0 8px 28px #1720330a; }
+    h1 { margin: 0 0 8px; font-size: 25px; }
+    .muted { color: #65718a; font-size: 14px; line-height: 1.55; }
+    label { display: block; margin: 18px 0 7px; font-weight: 650; }
+    input { width: 100%; padding: 12px 13px; border: 1px solid #cbd3e1; border-radius: 9px; font: inherit; }
+    button { margin-top: 14px; padding: 12px 18px; border: 0; border-radius: 9px; background: #2457c5; color: white; font: inherit; font-weight: 650; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .result { margin-top: 18px; padding: 16px; border-radius: 10px; background: #f3f6fc; line-height: 1.7; }
+    .error { color: #a32323; }
+    .success { color: #17633a; }
+    .status { margin-top: 14px; font-size: 13px; color: #65718a; }
+    .hidden { display: none; }
+    .file-note { margin-top: 8px; }
+    code { background: #eef1f7; padding: 2px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+<main>
+  <section class="panel">
+    <h1>Tra cứu phòng thi</h1>
+    <p class="muted">Chọn tệp dữ liệu JSON được cung cấp, sau đó nhập số báo danh để tra cứu.</p>
+
+    <label for="jsonFile">1. Chọn tệp dữ liệu phòng thi (.json)</label>
+    <input id="jsonFile" type="file" accept=".json,application/json">
+    <div id="fileStatus" class="status">Chưa tải dữ liệu.</div>
+
+    <form id="lookupForm">
+      <label for="sbd">2. Số báo danh</label>
+      <input id="sbd" inputmode="numeric" autocomplete="off" placeholder="Ví dụ: 00011009" required>
+      <button id="lookupButton" type="submit">Tra cứu</button>
+    </form>
+
+    <div id="result" class="result hidden" aria-live="polite"></div>
+    <div id="logStatus" class="status">Nhật ký tra cứu: chưa có lượt tra cứu.</div>
+    <p class="muted file-note">Lưu ý: Trang này chỉ ghi nhận thời điểm, trạng thái thành công/thất bại và thông tin kỹ thuật cơ bản của trình duyệt. Không gửi số báo danh, họ tên hoặc ngày sinh lên Firestore.</p>
+  </section>
+</main>
+
+<script type="module">
+    // Import the functions you need from the SDKs you need
+    // import { initializeApp } from "firebase/app";
+    // import { getAnalytics } from "firebase/analytics";
+    // TODO: Add SDKs for Firebase products that you want to use
+    // https://firebase.google.com/docs/web/setup#available-libraries
+
+    // Your web app's Firebase configuration
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+    const firebaseConfig = {
+    apiKey: "AIzaSyD-uRLgGwAQOuD-k0LPsAhecGlxHDDCqXE",
+    authDomain: "t1-cnh-thi.firebaseapp.com",
+    projectId: "t1-cnh-thi",
+    storageBucket: "t1-cnh-thi.firebasestorage.app",
+    messagingSenderId: "615088104512",
+    appId: "1:615088104512:web:b633b75f3361ba4bb36ba5",
+    measurementId: "G-KBXZFNSBRK"
+    };
+
+    // Initialize Firebase
+    // const app = initializeApp(firebaseConfig);
+    // const analytics = getAnalytics(app);
+
+  // 2) Firebase SDK
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+  import {
+    getFirestore, collection, addDoc, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const jsonFile = document.getElementById("jsonFile");
+  const fileStatus = document.getElementById("fileStatus");
+  const form = document.getElementById("lookupForm");
+  const sbdInput = document.getElementById("sbd");
+  const result = document.getElementById("result");
+  const lookupButton = document.getElementById("lookupButton");
+  const logStatus = document.getElementById("logStatus");
+
+  let students = null;
+
+  jsonFile.addEventListener("change", async () => {
+    const file = jsonFile.files?.[0];
+    students = null;
+    if (!file) {
+      fileStatus.textContent = "Chưa tải dữ liệu.";
+      return;
+    }
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("Cấu trúc JSON không đúng.");
+      }
+      students = parsed;
+      fileStatus.textContent = `Đã tải dữ liệu: ${file.name} (${Object.keys(students).length} học sinh).`;
+      fileStatus.className = "status success";
+    } catch (error) {
+      fileStatus.textContent = "Không đọc được tệp JSON. Hãy kiểm tra lại tệp dữ liệu.";
+      fileStatus.className = "status error";
+    }
+  });
+
+  function getBrowserInfo() {
+    const ua = navigator.userAgent || "";
+    let trinhDuyet = "Khác";
+    if (/Edg\//.test(ua)) trinhDuyet = "Edge";
+    else if (/Chrome\//.test(ua) && !/Edg\//.test(ua)) trinhDuyet = "Chrome";
+    else if (/Firefox\//.test(ua)) trinhDuyet = "Firefox";
+    else if (/Safari\//.test(ua) && !/Chrome\//.test(ua)) trinhDuyet = "Safari";
+
+    let heDieuHanh = "Khác";
+    if (/Windows/.test(ua)) heDieuHanh = "Windows";
+    else if (/Android/.test(ua)) heDieuHanh = "Android";
+    else if (/iPhone|iPad|iPod/.test(ua)) heDieuHanh = "iOS";
+    else if (/Mac OS/.test(ua)) heDieuHanh = "macOS";
+    else if (/Linux/.test(ua)) heDieuHanh = "Linux";
+
+    const thietBi = /Mobi|Android|iPhone|iPod/.test(ua) ? "Mobile"
+      : /iPad|Tablet/.test(ua) ? "Tablet" : "Desktop";
+
+    return { trinhDuyet, heDieuHanh, thietBi, userAgent: ua.slice(0, 500) };
+  }
+
+  async function writeLookupLog(thanhCong, soBaoDanh) {
+    try {
+      await addDoc(collection(db, "lichSuTraCuu"), {
+        soBaoDanh: soBaoDanh,
+        thanhCong,
+        thoiGian: serverTimestamp(),
+        ...getBrowserInfo()
+      });
+      logStatus.textContent = "Nhật ký tra cứu: đã ghi nhận.";
+      logStatus.className = "status success";
+    } catch (error) {
+      console.error("Không thể ghi nhật ký Firebase:", error);
+      logStatus.textContent = "Không ghi được nhật ký (chức năng tra cứu vẫn hoạt động).";
+      logStatus.className = "status error";
+    }
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const sbd = sbdInput.value.trim();
+
+    if (!students) {
+      result.className = "result error";
+      result.textContent = "Bạn cần chọn tệp JSON trước khi tra cứu.";
+      return;
+    }
+
+    const student = students[sbd];
+    result.className = "result";
+    if (student) {
+      const room28 = Array.isArray(student.phongThiSang28) ? student.phongThiSang28 : [];
+      const room29 = Array.isArray(student.phongThiSang29) ? student.phongThiSang29 : [];
+      result.innerHTML = `
+        <strong class="success">Đã tìm thấy thông tin</strong><br>
+        <strong>Họ tên:</strong> ${escapeHtml(student.hoTen ?? "—")}<br>
+        <strong>Ngày sinh:</strong> ${escapeHtml(student.ngaySinh ?? "—")}<br>
+        <strong>Phòng thi sáng 28/12:</strong> ${escapeHtml(room28.join(" – ") || "—")}<br>
+        <strong>Phòng thi sáng 29/12:</strong> ${escapeHtml(room29.join(" – ") || "—")}
+      `;
+      await writeLookupLog(true, sbd);
+    } else {
+      result.className = "result error";
+      result.textContent = "Không tìm thấy số báo danh này. Vui lòng kiểm tra lại.";
+      await writeLookupLog(false, sbd);
+    }
+  });
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+  }
+</script>
+</body>
+</html>
